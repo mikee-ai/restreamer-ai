@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  restreamer-ai:
+    build: .
+    container_name: restreamer-ai
+    restart: unless-stopped
+    ports:
+      - "1937:1935"  # RTMP input (using 1937 to avoid conflict with main Restreamer)
+      - "1938:1936"  # RTMP output
+      - "5001:5000"  # Web interface
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - INPUT_RTMP_URL=${INPUT_RTMP_URL:-rtmp://host.docker.internal:1935/live/input}
+      - OUTPUT_RTMP_URL=${OUTPUT_RTMP_URL:-rtmp://restreamer.mikee.ai/live/output}
+      - FRAME_INTERVAL=${FRAME_INTERVAL:-5}
+      - COMMENTARY_STYLE=${COMMENTARY_STYLE:-casual}
+      - VISION_MODEL=${VISION_MODEL:-gemini-2.5-flash}
+      - TTS_VOICE=${TTS_VOICE:-nova}
+    volumes:
+      - ./temp:/tmp/restreamer_ai
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - restreamer-network
+
+networks:
+  restreamer-network:
+    driver: bridge
